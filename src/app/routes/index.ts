@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { sendResponse } from "../utils/sendResponse.js";
+import userRoutes from "../modules/user/user.route.js";
 
 const router = Router();
 
@@ -11,5 +12,6 @@ router.get("/health", (_req, res) => {
     data: { database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" },
   });
 });
+router.use("/users", userRoutes);
 
 export default router;
