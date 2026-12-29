@@ -5,10 +5,13 @@ import { env } from "./app/config/env.js";
 import { errorHandler } from "./app/middlewares/errorHandler.js";
 import { notFound } from "./app/middlewares/notFound.js";
 import router from "./app/routes/index.js";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./app/lib/auth.js";
 
 const app = express();
 
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
