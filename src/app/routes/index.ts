@@ -2,6 +2,8 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { sendResponse } from "../utils/sendResponse.js";
 import userRoutes from "../modules/user/user.route.js";
+import notificationRoutes from "../modules/notification/notification.route.js";
+import applicationRoutes from "../modules/sellerApplication/sellerApplication.route.js";
 
 const router = Router();
 
@@ -13,5 +15,7 @@ router.get("/health", (_req, res) => {
   });
 });
 router.use("/users", userRoutes);
+router.use("/notifications", notificationRoutes);
+router.use("/seller-applications", applicationRoutes);
 
 export default router;

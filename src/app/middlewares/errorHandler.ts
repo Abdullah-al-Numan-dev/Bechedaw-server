@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import mongoose from "mongoose";
+import multer from "multer";
 import { ZodError } from "zod";
 import { env } from "../config/env.js";
 import { AppError } from "../errors/AppError.js";
@@ -13,6 +14,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err instanceof AppError) {
     statusCode = err.statusCode;
+    message = err.message;
+  } else if (err instanceof multer.MulterError) {
+    statusCode = 400;
     message = err.message;
   } else if (err instanceof ZodError) {
     statusCode = 400;

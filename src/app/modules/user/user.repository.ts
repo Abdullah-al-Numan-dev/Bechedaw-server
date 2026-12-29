@@ -1,4 +1,4 @@
-import mongoose, { Types } from "mongoose";
+import mongoose, { Types, type ClientSession } from "mongoose";
 import type { Role, SellerStatus } from "./user.interface.js";
 import { User } from "./user.model.js";
 import type { ListUsersQuery, UpdateProfileInput } from "./user.validation.js";
@@ -22,8 +22,12 @@ export const userRepository = {
 
   findByEmail: (email: string) => User.findOne({ email: email.toLowerCase() }).lean(),
 
-  updateById: (id: string, data: UserUpdate) =>
-    User.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true }).lean(),
+  updateById: (id: string, data: UserUpdate, session?: ClientSession) =>
+    User.findByIdAndUpdate(id, data, {
+      returnDocument: "after",
+      runValidators: true,
+      session,
+    }).lean(),
 
   findMany: async ({ search, role, sellerStatus, page, limit }: ListUsersQuery) => {
     const filter: UserFilter = {};
