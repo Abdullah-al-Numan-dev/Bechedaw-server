@@ -1,7 +1,19 @@
 import app from "./app.js";
+import { connectDB } from "./app/config/database.js";
+import { env } from "./app/config/env.js";
 
-const port = Number(process.env.PORT) || 5000;
+const startServer = async () => {
+  try {
+    await connectDB();
+    console.log("Database connected");
 
-app.listen(port, () => {
-  console.log(`Bechedaw server running on http://localhost:${port}`);
-});
+    app.listen(env.PORT, () => {
+      console.log(`Bechedaw server running on http://localhost:${env.PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
