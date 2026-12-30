@@ -24,12 +24,19 @@ export const updateListingSchema = z
 export const reviewListingSchema = z.strictObject({ status: z.enum(["approved", "rejected"]) });
 export const featureSchema = z.strictObject({ isFeatured: z.boolean() });
 
-export const manageListingsSchema = z.object({
-  status: z.enum(["pending", "approved", "rejected", "sold", "active"]).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
-});
-
+export const manageListingsSchema = z.preprocess(
+  (query) =>
+    Object.fromEntries(Object.entries(query as object).filter(([, value]) => value !== "")),
+  z.object({
+    search: z.string().trim().max(100).optional(),
+    category: objectId.optional(),
+    sellerId: objectId.optional(),
+    status: z.enum(["pending", "approved", "rejected", "sold", "active"]).optional(),
+    sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+  }),
+);
 export const searchListingsSchema = z.preprocess(
   // Ignore empty values such as "?minPrice=" sent by filter forms
   (query) =>

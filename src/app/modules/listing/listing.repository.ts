@@ -69,7 +69,7 @@ export const listingRepository = {
 
     relist: (id: Types.ObjectId, session: ClientSession) =>
         Listing.updateOne({ _id: id, status: "sold" }, { status: "active" }, { session }),
-    
+
     search: async (query: SearchQuery) => {
         const { search, category, minPrice, maxPrice, condition, location, sort, page, limit } = query;
 
@@ -141,17 +141,24 @@ export const listingRepository = {
             .populate("sellerId", "name businessName profileImage")
             .lean(),
 
-    findMany: async ({ status, page, limit }: ManageQuery, sellerId?: string) => {
+    findMany: async (query: ManageQuery, ownerId?: string) => {
+        const { search, category, status, sort, page, limit } = query;
+        // A seller's own ID always wins over the query string
+        const sellerId = ownerId ?? query.sellerId;
+
         const filter = {
             isDeleted: false,
             ...(status && { status }),
             ...(sellerId && { sellerId }),
+            ...(category && { categoryId: category }),
+            ...(search && { $or: [{ title: contains(search) }, { description: contains(search) }] }),
         };
+
         const [items, total] = await Promise.all([
             Listing.find(filter)
                 .populate("categoryId", "name")
                 .populate("sellerId", "name businessName")
-                .sort({ createdAt: -1 })
+                .sort(sortOptions[sort])
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
