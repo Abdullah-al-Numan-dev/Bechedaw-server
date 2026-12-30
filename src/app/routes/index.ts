@@ -6,6 +6,8 @@ import notificationRoutes from "../modules/notification/notification.route.js";
 import applicationRoutes from "../modules/sellerApplication/sellerApplication.route.js";
 import categoryRoutes from "../modules/category/category.route.js"
 import listingRoutes from "../modules/listing/listing.route.js";
+import wishlistRoutes from "../modules/user/wishlist.route.js";
+
 
 const router = Router();
 
@@ -21,5 +23,6 @@ router.use("/notifications", notificationRoutes);
 router.use("/seller-applications", applicationRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/listings", listingRoutes);
+router.use("/wishlist", wishlistRoutes);
 
 export default router;

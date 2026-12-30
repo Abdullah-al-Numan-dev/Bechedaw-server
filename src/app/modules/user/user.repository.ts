@@ -23,6 +23,12 @@ export const userRepository = {
 
   findByEmail: (email: string) => User.findOne({ email: email.toLowerCase() }).lean(),
 
+  addToWishlist: (userId: string, listingId: string) =>
+    User.updateOne({ _id: userId }, { $addToSet: { wishlist: listingId } }),
+
+  removeFromWishlist: (userId: string, listingId: string) =>
+    User.updateOne({ _id: userId }, { $pull: { wishlist: listingId } }),
+
   updateById: (id: string, data: UserUpdate, session?: ClientSession) =>
     User.findByIdAndUpdate(id, data, {
       returnDocument: "after",

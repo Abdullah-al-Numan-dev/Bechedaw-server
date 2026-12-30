@@ -38,6 +38,20 @@ export const listingRepository = {
 
     findById: (id: string) => Listing.findOne({ _id: id, isDeleted: false }).lean(),
 
+    findPublicById: async (id: string) =>
+        Listing.findOne({ ...(await publicFilter()), _id: id }).lean(),
+
+    // Sold items stay visible so the buyer knows what happened to them
+    findSaved: async (ids: Types.ObjectId[]) =>
+        Listing.find({
+            ...(await publicFilter()),
+            _id: { $in: ids },
+            status: { $in: ["active", "sold"] as const },
+        })
+            .populate("categoryId", "name")
+            .sort({ createdAt: -1 })
+            .lean(),
+
     search: async (query: SearchQuery) => {
         const { search, category, minPrice, maxPrice, condition, location, sort, page, limit } = query;
 
