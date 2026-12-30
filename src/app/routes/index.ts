@@ -8,6 +8,7 @@ import categoryRoutes from "../modules/category/category.route.js"
 import listingRoutes from "../modules/listing/listing.route.js";
 import wishlistRoutes from "../modules/user/wishlist.route.js";
 import orderRoutes from "../modules/order/order.route.js";
+import reviewRoutes from "../modules/review/review.route.js";
 
 const router = Router();
 
@@ -25,5 +26,6 @@ router.use("/categories", categoryRoutes);
 router.use("/listings", listingRoutes);
 router.use("/wishlist", wishlistRoutes);
 router.use("/orders", orderRoutes);
+router.use("/reviews", reviewRoutes);
 
 export default router;
