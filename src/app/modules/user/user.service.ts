@@ -42,4 +42,11 @@ export const userService = {
     }
     return userRepository.updateById(id, { role: "seller", sellerStatus: "approved" });
   },
+  suspendSeller: async (id: string) => {
+    const user = await getById(id);
+    if (user.role !== "seller" || user.sellerStatus !== "approved") {
+      throw new AppError(409, "Only an approved seller can be suspended");
+    }
+    return userRepository.updateById(id, { sellerStatus: "rejected" });
+  },
 };

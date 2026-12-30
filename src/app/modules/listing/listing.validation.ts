@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Select a valid category");
+
+const fields = {
+  title: z.string().trim().min(5).max(100),
+  description: z.string().trim().min(20).max(2000),
+  price: z.coerce.number().positive().max(100_000_000),
+  categoryId: objectId,
+  condition: z.enum(["new", "like-new", "used", "refurbished"]),
+  location: z.string().trim().min(2).max(100),
+};
+
+export const createListingSchema = z.strictObject(fields);
+
+export const updateListingSchema = z
+  .strictObject({
+    ...fields,
+    // Existing image URLs to keep; a single value arrives as a string
+    keepImages: z.union([z.url().transform((url) => [url]), z.array(z.url())]),
+  })
+  .partial();
+
+export const reviewListingSchema = z.strictObject({ status: z.enum(["approved", "rejected"]) });
+export const featureSchema = z.strictObject({ isFeatured: z.boolean() });
+
+export const manageListingsSchema = z.object({
+  status: z.enum(["pending", "approved", "rejected", "sold", "active"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+export type ListingInput = z.infer<typeof createListingSchema>;
+export type ListingUpdateInput = z.infer<typeof updateListingSchema>;
+export type ManageQuery = z.infer<typeof manageListingsSchema>;
