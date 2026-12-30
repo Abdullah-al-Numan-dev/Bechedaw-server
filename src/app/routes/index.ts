@@ -7,7 +7,7 @@ import applicationRoutes from "../modules/sellerApplication/sellerApplication.ro
 import categoryRoutes from "../modules/category/category.route.js"
 import listingRoutes from "../modules/listing/listing.route.js";
 import wishlistRoutes from "../modules/user/wishlist.route.js";
-
+import orderRoutes from "../modules/order/order.route.js";
 
 const router = Router();
 
@@ -24,5 +24,6 @@ router.use("/seller-applications", applicationRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/listings", listingRoutes);
 router.use("/wishlist", wishlistRoutes);
+router.use("/orders", orderRoutes);
 
 export default router;

@@ -44,6 +44,10 @@ export const listingService = {
   ) => {
     const listing = await getOwned(id, sellerId);
     if (listing.status === "sold") throw new AppError(409, "A sold listing cannot be edited");
+    // NEW
+    if (await listingRepository.isReserved(id)) {
+      throw new AppError(409, "A buyer is checking out this item. Try again later.");
+    }
     if (data.categoryId) await checkCategory(data.categoryId);
 
     const kept = keepImages ?? listing.images;
@@ -78,6 +82,10 @@ export const listingService = {
       throw new AppError(403, "An approved seller account is required");
     }
     await getOwned(id, user.id);
+    // NEW
+    if (await listingRepository.isReserved(id)) {
+      throw new AppError(409, "A buyer is checking out this item. Try again later.");
+    }
     await listingRepository.updateById(id, { isDeleted: true });
   },
 

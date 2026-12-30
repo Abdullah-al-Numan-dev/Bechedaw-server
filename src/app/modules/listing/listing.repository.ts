@@ -1,8 +1,7 @@
+import type { ClientSession, Types } from "mongoose";
+import { escapeRegex } from "../../utils/escapeRegex.js";
 import { User } from "../user/user.model.js";
 import { Listing } from "./listing.model.js";
-import type { ListingInput, ManageQuery } from "./listing.validation.js";
-import type { Types } from "mongoose";
-import { escapeRegex } from "../../utils/escapeRegex.js";
 import type { ListingInput, ManageQuery, SearchQuery } from "./listing.validation.js";
 
 type ListingUpdate = Partial<ListingInput> & {
@@ -81,6 +80,30 @@ export const listingRepository = {
 
         return { items, total };
     },
+
+    reserve: async (id: string, orderId: Types.ObjectId, session: ClientSession) =>
+        Listing.findOneAndUpdate(
+            {
+                ...(await publicFilter()),
+                _id: id,
+                $or: [
+                    { reservedUntil: { $exists: false } },
+                    { reservedUntil: { $lt: new Date() } },
+                    { reservedFor: orderId },
+                ],
+            },
+            { reservedFor: orderId, reservedUntil: new Date(Date.now() + 30 * 60 * 1000) },
+            { returnDocument: "after", session, timestamps: false },
+        ).lean(),
+
+    release: (orderId: Types.ObjectId, session: ClientSession) =>
+        Listing.updateOne(
+            { reservedFor: orderId },
+            { $unset: { reservedFor: 1, reservedUntil: 1 } },
+            { session, timestamps: false },
+        ),
+
+    isReserved: (id: string) => Listing.exists({ _id: id, reservedUntil: { $gt: new Date() } }),
 
     findFeatured: async () =>
         Listing.find({ ...(await publicFilter()), isFeatured: true })

@@ -23,6 +23,12 @@ export const userRepository = {
 
   findByEmail: (email: string) => User.findOne({ email: email.toLowerCase() }).lean(),
 
+  findIdsBySearch: async (search: string) => {
+    const pattern = new RegExp(escapeRegex(search), "i");
+    const ids = await User.distinct("_id", { $or: [{ name: pattern }, { email: pattern }] });
+    return ids as Types.ObjectId[];
+  },
+
   addToWishlist: (userId: string, listingId: string) =>
     User.updateOne({ _id: userId }, { $addToSet: { wishlist: listingId } }),
 
