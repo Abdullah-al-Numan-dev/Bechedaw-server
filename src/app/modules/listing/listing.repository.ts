@@ -51,6 +51,25 @@ export const listingRepository = {
             .sort({ createdAt: -1 })
             .lean(),
 
+    markSold: (id: Types.ObjectId, orderId: Types.ObjectId, session: ClientSession) =>
+        Listing.updateOne(
+            {
+                _id: id,
+                status: "active",
+                isDeleted: false,
+                $or: [
+                    { reservedFor: orderId },
+                    { reservedUntil: { $exists: false } },
+                    { reservedUntil: { $lt: new Date() } },
+                ],
+            },
+            { status: "sold", isFeatured: false, $unset: { reservedFor: 1, reservedUntil: 1 } },
+            { session },
+        ),
+
+    relist: (id: Types.ObjectId, session: ClientSession) =>
+        Listing.updateOne({ _id: id, status: "sold" }, { status: "active" }, { session }),
+    
     search: async (query: SearchQuery) => {
         const { search, category, minPrice, maxPrice, condition, location, sort, page, limit } = query;
 

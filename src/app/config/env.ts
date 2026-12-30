@@ -13,6 +13,10 @@ const envSchema = z.object({
     CLOUDINARY_API_SECRET: z.string().min(1),
     GEMINI_API_KEY: z.string().min(1),
     GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
+    SERVER_URL: z.url(),
+    SSL_STORE_ID: z.string().min(1),
+    SSL_STORE_PASSWORD: z.string().min(1),
+    SSL_BASE_URL: z.url().default("https://sandbox.sslcommerz.com"),
 });
 
 export const env = envSchema.parse(process.env);

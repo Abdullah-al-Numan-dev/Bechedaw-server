@@ -11,6 +11,7 @@ import orderRoutes from "../modules/order/order.route.js";
 import reviewRoutes from "../modules/review/review.route.js";
 import analyticsRoutes from "../modules/analytics/analytics.route.js";
 import assistantRoutes from "../modules/assistant/assistant.route.js";
+import paymentRoutes from "../modules/payment/payment.route.js";
 
 const router = Router();
 
@@ -31,5 +32,6 @@ router.use("/orders", orderRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/assistant", assistantRoutes);
+router.use("/payments", paymentRoutes);
 
 export default router;

@@ -32,6 +32,22 @@ export const orderRepository = {
     Order.create([{ ...data, timeline: [{ status: "pending" }] }], { session }),
 
   findById: (id: string) => Order.findById(id).lean(),
+  markPaid: (id: string, session: ClientSession) =>
+    Order.findOneAndUpdate(
+      { _id: id, status: "pending", paymentStatus: { $ne: "paid" } },
+      { status: "confirmed", paymentStatus: "paid", $push: { timeline: { status: "confirmed", at: new Date() } } },
+      { returnDocument: "after", session },
+    ).lean(),
+
+  markPaymentFailed: (id: string) =>
+    Order.updateOne({ _id: id, status: "pending", paymentStatus: { $ne: "paid" } }, { paymentStatus: "failed" }),
+
+  markRefunded: (id: string, session: ClientSession) =>
+    Order.updateOne(
+      { _id: id },
+      { status: "refunded", paymentStatus: "refunded", $push: { timeline: { status: "refunded", at: new Date() } } },
+      { session },
+    ),
 
   findDetails: (id: string) =>
     Order.findById(id)
