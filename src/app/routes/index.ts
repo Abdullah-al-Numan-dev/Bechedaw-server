@@ -10,6 +10,7 @@ import wishlistRoutes from "../modules/user/wishlist.route.js";
 import orderRoutes from "../modules/order/order.route.js";
 import reviewRoutes from "../modules/review/review.route.js";
 import analyticsRoutes from "../modules/analytics/analytics.route.js";
+import assistantRoutes from "../modules/assistant/assistant.route.js";
 
 const router = Router();
 
@@ -29,5 +30,6 @@ router.use("/wishlist", wishlistRoutes);
 router.use("/orders", orderRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/analytics", analyticsRoutes);
+router.use("/assistant", assistantRoutes);
 
 export default router;
