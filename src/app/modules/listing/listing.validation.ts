@@ -30,6 +30,31 @@ export const manageListingsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
+export const searchListingsSchema = z.preprocess(
+  // Ignore empty values such as "?minPrice=" sent by filter forms
+  (query) =>
+    Object.fromEntries(Object.entries(query as object).filter(([, value]) => value !== "")),
+  z
+    .object({
+      search: z.string().trim().max(100).optional(),
+      category: objectId.optional(),
+      minPrice: z.coerce.number().min(0).optional(),
+      maxPrice: z.coerce.number().min(0).optional(),
+      condition: z.enum(["new", "like-new", "used", "refurbished"]).optional(),
+      location: z.string().trim().max(100).optional(),
+      sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+      page: z.coerce.number().int().min(1).default(1),
+      limit: z.coerce.number().int().min(1).max(48).default(8),
+    })
+    .refine(
+      ({ minPrice, maxPrice }) =>
+        minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+      { message: "Minimum price cannot exceed maximum price", path: ["minPrice"] },
+    ),
+);
+
+export type SearchQuery = z.infer<typeof searchListingsSchema>;
+
 export type ListingInput = z.infer<typeof createListingSchema>;
 export type ListingUpdateInput = z.infer<typeof updateListingSchema>;
 export type ManageQuery = z.infer<typeof manageListingsSchema>;

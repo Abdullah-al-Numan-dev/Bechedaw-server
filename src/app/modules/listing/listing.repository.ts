@@ -2,6 +2,8 @@ import { User } from "../user/user.model.js";
 import { Listing } from "./listing.model.js";
 import type { ListingInput, ManageQuery } from "./listing.validation.js";
 import type { Types } from "mongoose";
+import { escapeRegex } from "../../utils/escapeRegex.js";
+import type { ListingInput, ManageQuery, SearchQuery } from "./listing.validation.js";
 
 type ListingUpdate = Partial<ListingInput> & {
     images?: string[];
@@ -22,11 +24,49 @@ const publicFilter = async () => ({
     isDeleted: false,
     sellerId: { $nin: await blockedSellerIds() },
 });
+const sortOptions: Record<SearchQuery["sort"], Record<string, 1 | -1>> = {
+    newest: { createdAt: -1, _id: -1 },
+    price_asc: { price: 1, _id: -1 },
+    price_desc: { price: -1, _id: -1 },
+    popular: { views: -1, _id: -1 },
+};
+
+const contains = (text: string) => new RegExp(escapeRegex(text), "i");
 
 export const listingRepository = {
     create: (data: ListingInput & { images: string[]; sellerId: string }) => Listing.create(data),
 
     findById: (id: string) => Listing.findOne({ _id: id, isDeleted: false }).lean(),
+
+    search: async (query: SearchQuery) => {
+        const { search, category, minPrice, maxPrice, condition, location, sort, page, limit } = query;
+
+        const price = {
+            ...(minPrice !== undefined && { $gte: minPrice }),
+            ...(maxPrice !== undefined && { $lte: maxPrice }),
+        };
+
+        const filter = {
+            ...(await publicFilter()),
+            ...(search && { $or: [{ title: contains(search) }, { description: contains(search) }] }),
+            ...(category && { categoryId: category }),
+            ...(condition && { condition }),
+            ...(location && { location: contains(location) }),
+            ...(Object.keys(price).length > 0 && { price }),
+        };
+
+        const [items, total] = await Promise.all([
+            Listing.find(filter)
+                .populate("categoryId", "name")
+                .sort(sortOptions[sort])
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean(),
+            Listing.countDocuments(filter),
+        ]);
+
+        return { items, total };
+    },
 
     findFeatured: async () =>
         Listing.find({ ...(await publicFilter()), isFeatured: true })

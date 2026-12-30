@@ -11,12 +11,24 @@ import {
   manageListingsSchema,
   reviewListingSchema,
   updateListingSchema,
+  searchListingsSchema,
 } from "./listing.validation.js";
 
 const router = Router();
 const seller = [verifyToken, requireApprovedSeller];
 const admin = [verifyToken, requireRole("admin")];
 const images = listingUpload.array("images", 4);
+
+router.get("/", async (req, res) => {
+  const query = searchListingsSchema.parse(req.query);
+  const { items, total } = await listingRepository.search(query);
+  const { page, limit } = query;
+  sendResponse(res, {
+    message: "Listings retrieved",
+    data: items,
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  });
+});
 
 router.get("/featured", async (_req, res) => {
   const data = await listingRepository.findFeatured();

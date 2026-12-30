@@ -2,6 +2,8 @@ import mongoose, { Types, type ClientSession } from "mongoose";
 import type { Role, SellerStatus } from "./user.interface.js";
 import { User } from "./user.model.js";
 import type { ListUsersQuery, UpdateProfileInput } from "./user.validation.js";
+import { escapeRegex } from "../../utils/escapeRegex.js";
+
 
 type UserUpdate = UpdateProfileInput & {
   role?: Role;
@@ -15,7 +17,6 @@ interface UserFilter {
   $or?: ({ name: RegExp } | { email: RegExp })[];
 }
 
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const userRepository = {
   findById: (id: string) => User.findById(id).lean(),
