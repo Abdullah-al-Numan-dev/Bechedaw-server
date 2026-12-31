@@ -17,7 +17,11 @@ export const updateListingSchema = z
   .strictObject({
     ...fields,
     // Existing image URLs to keep; a single value arrives as a string
-    keepImages: z.union([z.url().transform((url) => [url]), z.array(z.url())]),
+    keepImages: z.union([
+      z.literal("").transform((): string[] => []),
+      z.url().transform((url) => [url]),
+      z.array(z.url()),
+    ]),
   })
   .partial();
 
