@@ -75,7 +75,12 @@ export const orderRepository = {
 
   findMany: async (query: ListOrdersQuery, owner?: Owner) => {
     const { search, status, paymentStatus, from, to, page, limit } = query;
-    const filter: OrderFilter = { ...owner };
+    // The owner is applied last, so it can't be overridden
+    const filter: OrderFilter = {
+      ...(query.buyerId && { buyerId: query.buyerId }),
+      ...(query.sellerId && { sellerId: query.sellerId }),
+      ...owner,
+    };
 
     if (status) filter.status = status;
     if (paymentStatus) filter.paymentStatus = paymentStatus;

@@ -13,6 +13,8 @@ export const checkoutSchema = z.strictObject({
 
 export const listOrdersSchema = z.object({
   search: z.string().trim().max(100).optional(),
+  buyerId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+  sellerId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
   status: z.enum(ORDER_STATUSES).optional(),
   paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
   from: z.coerce.date().optional(),
